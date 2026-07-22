@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猜数字游戏</title>
+</head>
+<body>
+    <!-- 引入现成彩带JS，稳定不失效 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .game-box {
+            background: rgba(255, 255, 255, 0.95);
+            width: 450px;
+            padding: 45px 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+        }
+        h1 {
+            color: #5a36c9;
+            margin-bottom: 22px;
+            font-size: 28px;
+            letter-spacing: 2px;
+        }
+        .tip {
+            font-size: 17px;
+            color: #555;
+            margin-bottom: 28px;
+            line-height: 1.7;
+        }
+        #msg {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 24px 0;
+            min-height: 28px;
+        }
+        .input-area {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+        input {
+            width: 65%;
+            padding: 14px 16px;
+            border: 2px solid #d0c4f0;
+            border-radius: 12px;
+            font-size: 17px;
+            outline: none;
+        }
+        input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 8px #c9b4f0;
+        }
+        button {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        .count-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 18px;
+        }
+        #restart {
+            background: linear-gradient(135deg, #38ef7d, #11998e);
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-box">
+        <h1>🎮 猜数字小游戏</h1>
+        <p class="tip">我随机生成了1~100的整数<br>输入数字，看看你几次能猜对！</p>
+        <div id="msg"></div>
+        <div class="input-area">
+            <input type="number" id="numInput" placeholder="请输入1-100数字" min="1" max="100">
+            <button id="submitBtn">提交猜测</button>
+        </div>
+        <p class="count-text">已猜测次数：<span id="count">0</span></p>
+        <button id="restart">重新开始游戏</button>
+    </div>
+
+    <script>
+        let targetNum = Math.floor(Math.random() * 100) + 1;
+        let guessCount = 0;
+
+        const input = document.getElementById('numInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const msgBox = document.getElementById('msg');
+        const countText = document.getElementById('count');
+        const restartBtn = document.getElementById('restart');
+
+        function showConfetti() {
+            confetti({
+                particleCount: 600,
+                spread: 90,
+                origin: { y: 0.6 }
+            });
+        }
+
+        submitBtn.onclick = function () {
+            const val = Number(input.value);
+            if (isNaN(val) || val < 1 || val > 100) {
+                msgBox.style.color = '#dc3545';
+                msgBox.innerText = '⚠️ 请输入1~100之间的有效数字！';
+                input.value = '';
+                return;
+            }
+
+            guessCount++;
+            countText.innerText = guessCount;
+
+            if (val < targetNum) {
+                msgBox.style.color = '#fd7e14';
+                msgBox.innerText = '⬆️ 猜小了！试试更大的数字';
+            } else if (val > targetNum) {
+                msgBox.style.color = '#fd7e14';
+                msgBox.innerText = '⬇️ 猜大了！试试更小的数字';
+            } else {
+                msgBox.style.color = '#198754';
+                msgBox.innerText = `🎉 恭喜通关！正确数字是${targetNum}，总共猜了${guessCount}次！`;
+                submitBtn.disabled = true;
+                input.disabled = true;
+                restartBtn.style.display = 'block';
+                showConfetti();
+            }
+            input.value = '';
+        };
+
+        restartBtn.onclick = function () {
+            targetNum = Math.floor(Math.random() * 100) + 1;
+            guessCount = 0;
+            countText.innerText = '0';
+            msgBox.innerText = '';
+            submitBtn.disabled = false;
+            input.disabled = false;
+            restartBtn.style.display = 'none';
+            input.focus();
+        };
+
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') submitBtn.click();
+        });
+    </script>
+</body>
+</html>
